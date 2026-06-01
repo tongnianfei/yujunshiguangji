@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>童年时光机 · 六一限定穿越游戏</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b9d;
+            --secondary: #00d4ff;
+            --accent: #ffd93d;
+            --dark: #1a1a2e;
+            --light: #fff5f8;
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.6);
+            border: 2px solid var(--secondary);
+            border-radius: 25px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+        }
+
+        .music-control:hover {
+            background: rgba(0,212,255,0.2);
+            transform: scale(1.05);
+        }
+
+        .music-icon {
+            font-size: 18px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 var(--secondary), -2px 0 var(--primary); }
+            25% { text-shadow: -2px 0 var(--secondary), 2px 0 var(--primary); }
+            50% { text-shadow: 2px 0 var(--primary), -2px 0 var(--secondary); }
+            75% { text-shadow: -2px 0 var(--primary), 2px 0 var(--secondary); }
+            100% { text-shadow: 2px 0 var(--secondary), -2px 0 var(--primary); }
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.3;
+        }
+
+        .crt-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.1) 2px,
+                rgba(0, 0, 0, 0.1) 4px
+            );
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(14px, 4vw, 24px);
+            text-align: center;
+            margin: 30px 0;
+            color: var(--accent);
+            text-shadow: 3px 3px 0 var(--primary);
+            will-change: text-shadow;
+            transform: translateZ(0);
+        }
+
+        .system-text {
+            background: rgba(0,0,0,0.7);
+            border: 3px solid var(--secondary);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 600px;
+            font-size: 18px;
+            line-height: 1.8;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .system-text::before {
+            content: '📟';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            font-size: 30px;
+            background: var(--dark);
+            padding: 0 10px;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+        }
+
+        .emoji-large {
+            font-size: 60px;
+            text-align: center;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .btn {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            background: linear-gradient(145deg, var(--primary), #ff4785);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255,107,157,0.4);
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255,107,157,0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, var(--secondary), #00a8cc);
+            box-shadow: 0 5px 15px rgba(0,212,255,0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(0,212,255,0.6);
+        }
+
+        .btn-group {
+            text-align: center;
+            margin: 30px 0;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .option-card {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px auto;
+            max-width: 500px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            will-change: transform, border-color;
+            transform: translateZ(0);
+        }
+
+        .option-card:hover {
+            background: rgba(255,107,157,0.2);
+            border-color: var(--primary);
+            transform: translateX(10px);
+        }
+
+        .option-emoji {
+            font-size: 40px;
+        }
+
+        .option-text {
+            font-size: 18px;
+        }
+
+        .sub-option {
+            background: rgba(0,212,255,0.1);
+            border: 2px solid rgba(0,212,255,0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 10px auto;
+            max-width: 400px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            will-change: transform, border-color;
+            transform: translateZ(0);
+        }
+
+        .sub-option:hover {
+            background: rgba(0,212,255,0.3);
+            border-color: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            transition: width 0.5s ease;
+            z-index: 1001;
+        }
+
+        .station-badge {
+            background: var(--accent);
+            color: var(--dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .player-info {
+            background: linear-gradient(145deg, rgba(255,107,157,0.2), rgba(0,212,255,0.2));
+            border: 2px dashed var(--accent);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: center;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .player-info p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .warning-box {
+            background: rgba(255,0,0,0.2);
+            border: 2px solid #ff4757;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: center;
+            will-change: box-shadow;
+            transform: translateZ(0);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,71,87,0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(255,71,87,0); }
+        }
+
+        .image-placeholder {
+            background: linear-gradient(135deg, rgba(255,107,157,0.3), rgba(0,212,255,0.3));
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: center;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .image-placeholder .emoji {
+            font-size: 80px;
+        }
+
+        .image-placeholder .desc {
+            margin-top: 10px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .sound-wave {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin: 20px 0;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .sound-wave span {
+            width: 8px;
+            height: 40px;
+            background: var(--secondary);
+            border-radius: 4px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .sound-wave span:nth-child(2) { animation-delay: 0.1s; }
+        .sound-wave span:nth-child(3) { animation-delay: 0.2s; }
+        .sound-wave span:nth-child(4) { animation-delay: 0.3s; }
+        .sound-wave span:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 50px; }
+        }
+
+        .final档案 {
+            background: linear-gradient(145deg, rgba(0,0,0,0.8), rgba(20,20,40,0.9));
+            border: 3px solid var(--accent);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .final档案::before {
+            content: '📂 时空管理局 · 机密档案';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            padding: 5px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8px;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .档案项 {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+        }
+
+        .档案项:last-child {
+            border-bottom: none;
+        }
+
+        .档案标签 {
+            color: var(--secondary);
+        }
+
+        .档案值 {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .rating {
+            text-align: center;
+            font-size: 30px;
+            margin: 20px 0;
+        }
+
+        .ending-text {
+            text-align: center;
+            font-size: 16px;
+            line-height: 2;
+            max-width: 600px;
+            margin: 30px auto;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .balloon {
+            position: fixed;
+            font-size: 40px;
+            animation: floatUp 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s steps(4) infinite;
+        }
+
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+        }
+
+        .response-box {
+            background: rgba(0,212,255,0.15);
+            border-left: 4px solid var(--secondary);
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-radius: 0 15px 15px 0;
+            animation: slideIn 0.5s ease;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .quiz-option {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255,215,61,0.2);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 600px) {
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .option-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="crt-overlay"></div>
+    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    
+    <div class="music-control" id="musicControl" onclick="toggleMusic()">
+        <span class="music-icon" id="musicIcon">🎵</span>
+        <span id="musicText">音乐关</span>
+    </div>
+
+    <div class="container">
+        <div id="startPage" class="page active">
+            <div class="emoji-large">📟</div>
+            <h1 class="title">童年时光机</h1>
+            <h2 style="text-align: center; color: var(--accent); margin-bottom: 10px; font-size: 24px;">六一限定穿越游戏</h2>
+            
+            <div class="system-text">
+                <p>📟 <span class="blink">_</span> 系统启动中......</p>
+                <p style="margin-top: 15px;">检测到玩家身份：<span class="highlight">宇钧小朋友</span></p>
+                <p>出生年份：<span class="highlight">1986</span></p>
+                <p>籍贯：<span class="highlight">广东·深圳</span></p>
+            </div>
+
+            <div class="warning-box">
+                <p>⚠️ 六一儿童节限时穿越回童年系统已开启！</p>
+                <p style="margin-top: 10px; font-size: 14px;">本系统仅限1986年出生的深圳原住民使用，请如实作答，否则时光机将偏离航线。</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🚀</div>
+                <div class="desc">时光机准备就绪</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="startGame()">准备好了！出发！🚀</button>
+            </div>
+        </div>
+
+        <div id="station1" class="page">
+            <span class="station-badge">第1站 · 时光坐标</span>
+            <h2 class="title" style="font-size: 16px;">🕹️ 第1站：时光坐标</h2>
+            
+            <div class="system-text">
+                <p>xx小朋友，六一儿童节限时穿越回童年系统开启——</p>
+                <p style="margin-top: 20px; font-size: 22px;">你最想回到几岁啊？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">⏰</div>
+                <div class="desc">选择你的目标年龄</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="selectAge('6-7')">6-7岁</button>
+                <button class="btn" onclick="selectAge('8-9')">8-9岁</button>
+                <button class="btn" onclick="selectAge('10-11')">10-11岁</button>
+                <button class="btn" onclick="selectAge('12-13')">12-13岁</button>
+            </div>
+
+            <div class="btn-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn btn-secondary" onclick="goHome('startPage')">返回首页</button>
+            </div>
+        </div>
+
+        <div id="station1Response" class="page">
+            <span class="station-badge">第1站 · 时光坐标</span>
+            <div class="response-box" id="station1ResponseText"></div>
+            <div class="image-placeholder" id="station1Image"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn" onclick="goToStation(2)">进入下一站 ➡️</button>
+            </div>
+        </div>
+
+        <div id="station2" class="page">
+            <span class="station-badge">第2站 · 放学争夺战</span>
+            <h2 class="title" style="font-size: 16px;">🕹️ 第2站：放学争夺战</h2>
+            
+            <div class="system-text">
+                <p>叮铃铃——放学了！现在是你每天最快乐的时刻，你冲出校门选哪条路？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🏃</div>
+                <div class="desc">冲向校门！</div>
+            </div>
+
+            <div class="option-card" onclick="selectRoute('A')">
+                <span class="option-emoji">🍬</span>
+                <span class="option-text">冲向学校门口小卖部</span>
+            </div>
+            <div class="option-card" onclick="selectRoute('B')">
+                <span class="option-emoji">🕹️</span>
+                <span class="option-text">直奔街角游戏厅</span>
+            </div>
+            <div class="option-card" onclick="selectRoute('C')">
+                <span class="option-emoji">📺</span>
+                <span class="option-text">飞奔回家守电视</span>
+            </div>
+            <div class="option-card" onclick="selectRoute('D')">
+                <span class="option-emoji">⚡</span>
+                <span class="option-text">在巷子里跟伙伴疯跑</span>
+            </div>
+
+            <div class="btn-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn btn-secondary" onclick="goHome('startPage')">返回首页</button>
+            </div>
+        </div>
+
+        <div id="station2A" class="page">
+            <span class="station-badge">第2站 · 小卖部零食暴击</span>
+            <div class="system-text">
+                <p>🍬 小卖部玻璃柜里琳琅满目——</p>
+                <p style="margin-top: 15px;">你攥着五毛钱，最想买哪个？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🍭</div>
+                <div class="desc">五毛钱的快乐</div>
+            </div>
+
+            <div class="sub-option" onclick="selectSnack(1)">1️⃣ 大白兔奶糖（5毛3颗）</div>
+            <div class="sub-option" onclick="selectSnack(2)">2️⃣ 麦丽素（巧克力味的"仙丹"）</div>
+            <div class="sub-option" onclick="selectSnack(3)">3️⃣ 小浣熊干脆面（水浒卡）</div>
+            <div class="sub-option" onclick="selectSnack(4)">4️⃣ 辣条/牛板筋</div>
+            <div class="sub-option" onclick="selectSnack(5)">5️⃣ 娃哈哈AD钙奶</div>
+        </div>
+
+        <div id="station2AResponse" class="page">
+            <span class="station-badge">第2站 · 小卖部零食暴击</span>
+            <div class="response-box" id="snackResponseText"></div>
+            <div class="image-placeholder" id="snackImage"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn" onclick="goToStation(3)">进入下一站 ➡️</button>
+            </div>
+        </div>
+
+        <div id="station2B" class="page">
+            <span class="station-badge">第2站 · 街机挑战</span>
+            <div class="system-text">
+                <p>🕹️ 游戏厅里烟雾缭绕，投币声此起彼伏——</p>
+                <p style="margin-top: 15px;">你最想投币玩哪台？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🕹️</div>
+                <div class="desc">街机厅</div>
+            </div>
+
+            <div class="sub-option" onclick="selectGame(1)">1️⃣ 拳皇97（八神庵的葵花三连！）</div>
+            <div class="sub-option" onclick="selectGame(2)">2️⃣ 合金弹头</div>
+            <div class="sub-option" onclick="selectGame(3)">3️⃣ 恐龙快打</div>
+            <div class="sub-option" onclick="selectGame(4)">4️⃣ 三国战纪</div>
+        </div>
+
+        <div id="station2BResponse" class="page">
+            <span class="station-badge">第2站 · 街机挑战</span>
+            <div class="response-box" id="gameResponseText"></div>
+            <div class="image-placeholder" id="gameImage"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn" onclick="goToStation(3)">进入下一站 ➡️</button>
+            </div>
+        </div>
+
+        <div id="station2C" class="page">
+            <span class="station-badge">第2站 · 守电视</span>
+            <div class="system-text">
+                <p>📺 你甩掉书包，打开那台笨重的大彩电——</p>
+                <p style="margin-top: 15px;">放学到6点，你锁定的频道是？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">📺</div>
+                <div class="desc">童年神兽</div>
+            </div>
+
+            <div class="sub-option" onclick="selectCartoon(1)">1️⃣ 大风车（中央一台）</div>
+            <div class="sub-option" onclick="selectCartoon(2)">2️⃣ 变形金刚</div>
+            <div class="sub-option" onclick="selectCartoon(3)">3️⃣ 七龙珠</div>
+            <div class="sub-option" onclick="selectCartoon(4)">4️⃣ 灌篮高手</div>
+            <div class="sub-option" onclick="selectCartoon(5)">5️⃣ 葫芦兄弟</div>
+        </div>
+
+        <div id="station2CQuiz" class="page">
+            <span class="station-badge">第2站 · 经典台词</span>
+            <div class="system-text">
+                <p>📟 频道锁定！</p>
+                <p style="margin-top: 15px;">再来一轮——经典台词竞猜，哪句是你当年最爱模仿的？</p>
+            </div>
+
+            <div class="quiz-options">
+                <div class="quiz-option" onclick="selectQuote('A')">🅰️ "代表月亮消灭你！"</div>
+                <div class="quiz-option" onclick="selectQuote('B')">🅱️ "真相只有一个！"</div>
+                <div class="quiz-option" onclick="selectQuote('C')">🅲️ "既然你诚心诚意地发问了！"</div>
+                <div class="quiz-option" onclick="selectQuote('D')">🅳️ "我是要成为海贼王的男人！"</div>
+            </div>
+        </div>
+
+        <div id="station2CResponse" class="page">
+            <span class="station-badge">第2站 · 守电视</span>
+            <div class="response-box" id="cartoonResponseText"></div>
+            <div class="image-placeholder" id="cartoonImage"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn" onclick="goToStation(3)">进入下一站 ➡️</button>
+            </div>
+        </div>
+
+        <div id="station2D" class="page">
+            <span class="station-badge">第2站 · 巷子疯跑</span>
+            <div class="system-text">
+                <p>⚡ 巷子里传来嘈杂声，伙伴们已经开玩了——</p>
+                <p style="margin-top: 15px;">你加入哪一局？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">⚽</div>
+                <div class="desc">户外游戏</div>
+            </div>
+
+            <div class="sub-option" onclick="selectOutdoor(1)">1️⃣ 弹珠（地上挖三个洞）</div>
+            <div class="sub-option" onclick="selectOutdoor(2)">2️⃣ 陀螺</div>
+            <div class="sub-option" onclick="selectOutdoor(3)">3️⃣ 拍画片/烟纸</div>
+            <div class="sub-option" onclick="selectOutdoor(4)">4️⃣ 悠悠球</div>
+            <div class="sub-option" onclick="selectOutdoor(5)">5️⃣ 四驱车</div>
+        </div>
+
+        <div id="station2DResponse" class="page">
+            <span class="station-badge">第2站 · 巷子疯跑</span>
+            <div class="response-box" id="outdoorResponseText"></div>
+            <div class="image-placeholder" id="outdoorImage"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn" onclick="goToStation(3)">进入下一站 ➡️</button>
+            </div>
+        </div>
+
+        <div id="station3" class="page">
+            <span class="station-badge">第3站 · 声音密码</span>
+            <h2 class="title" style="font-size: 16px;">🕹️ 第3站：声音密码</h2>
+            
+            <div class="system-text">
+                <p>时光机捕获到5段来自90年代深圳的声音信号，请辨认——</p>
+            </div>
+
+            <div id="soundQuestion"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goHome('startPage')">返回首页</button>
+            </div>
+        </div>
+
+        <div id="station4" class="page">
+            <span class="station-badge">第4站 · 深圳记忆盲盒</span>
+            <h2 class="title" style="font-size: 16px;">🕹️ 第4站：深圳记忆盲盒</h2>
+            
+            <div class="system-text">
+                <p>时光机扫描到你的地理记忆库——</p>
+                <p style="margin-top: 20px; font-size: 20px;">问题1：小时候最想去/去得最多的深圳地方是？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🏙️</div>
+                <div class="desc">深圳地标</div>
+            </div>
+
+            <div class="option-card" onclick="selectPlace('A')">
+                <span class="option-emoji">🗼</span>
+                <span class="option-text">世界之窗（埃菲尔铁塔）</span>
+            </div>
+            <div class="option-card" onclick="selectPlace('B')">
+                <span class="option-emoji">🏯</span>
+                <span class="option-text">锦绣中华</span>
+            </div>
+            <div class="option-card" onclick="selectPlace('C')">
+                <span class="option-emoji">🌳</span>
+                <span class="option-text">荔枝公园</span>
+            </div>
+            <div class="option-card" onclick="selectPlace('D')">
+                <span class="option-emoji">📱</span>
+                <span class="option-text">华强北</span>
+            </div>
+            <div class="option-card" onclick="selectPlace('E')">
+                <span class="option-emoji">🏖️</span>
+                <span class="option-text">大梅沙</span>
+            </div>
+
+            <div class="btn-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn btn-secondary" onclick="goHome('startPage')">返回首页</button>
+            </div>
+        </div>
+
+        <div id="station4Q2" class="page">
+            <span class="station-badge">第4站 · 深圳记忆盲盒</span>
+            <div class="system-text">
+                <p>✅ 地标已锁定！</p>
+                <p style="margin-top: 20px; font-size: 20px;">问题2：深圳的夏天，你记忆最深的味道是？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🍉</div>
+                <div class="desc">夏天的味道</div>
+            </div>
+
+            <div class="option-card" onclick="selectSummer('A')">
+                <span class="option-emoji">荔枝</span>
+                <span class="option-text">荔枝的甜（南山荔枝！）</span>
+            </div>
+            <div class="option-card" onclick="selectSummer('B')">
+                <span class="option-emoji">🥛</span>
+                <span class="option-text">冰镇维他奶</span>
+            </div>
+            <div class="option-card" onclick="selectSummer('C')">
+                <span class="option-emoji">🍵</span>
+                <span class="option-text">凉茶（苦！但妈说喝了不上火）</span>
+            </div>
+            <div class="option-card" onclick="selectSummer('D')">
+                <span class="option-emoji">🫘</span>
+                <span class="option-text">绿豆沙/老火汤</span>
+            </div>
+        </div>
+
+        <div id="station4Response" class="page">
+            <span class="station-badge">第4站 · 深圳记忆盲盒</span>
+            <div class="response-box" id="station4ResponseText"></div>
+            <div class="image-placeholder" id="station4Image"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn" onclick="goToStation(5)">进入下一站 ➡️</button>
+            </div>
+        </div>
+
+        <div id="station5" class="page">
+            <span class="station-badge">第5站 · 英雄帖</span>
+            <h2 class="title" style="font-size: 16px;">🕹️ 第5站：英雄帖（最后一站！）</h2>
+            
+            <div class="system-text">
+                <p>时光机即将返程，最后一个坐标需要校准——</p>
+                <p style="margin-top: 20px; font-size: 20px;">当年你心目中的英雄是谁？</p>
+            </div>
+
+            <div class="image-placeholder">
+                <div class="emoji">🦸</div>
+                <div class="desc">童年英雄</div>
+            </div>
+
+            <div class="option-card" onclick="selectHero(1)">
+                <span class="option-emoji">👨</span>
+                <span class="option-text">爸爸（什么都会修的超人）</span>
+            </div>
+            <div class="option-card" onclick="selectHero(2)">
+                <span class="option-emoji">🐵</span>
+                <span class="option-text">孙悟空（七十二变太酷了）</span>
+            </div>
+            <div class="option-card" onclick="selectHero(3)">
+                <span class="option-emoji">🏀</span>
+                <span class="option-text">流川枫/樱木花道</span>
+            </div>
+            <div class="option-card" onclick="selectHero(4)">
+                <span class="option-emoji">🤖</span>
+                <span class="option-text">变形金刚里的擎天柱</span>
+            </div>
+            <div class="option-card" onclick="selectHero(5)">
+                <span class="option-emoji">⭐</span>
+                <span class="option-text">其他_______</span>
+            </div>
+
+            <div class="btn-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                <button class="btn btn-secondary" onclick="goHome('startPage')">返回首页</button>
+            </div>
+        </div>
+
+        <div id="station5Response" class="page">
+            <span class="station-badge">第5站 · 英雄帖</span>
+            <div class="response-box" id="heroResponseText"></div>
+            <div class="image-placeholder" id="heroImage"></div>
+            <div class="btn-group">
+                <button class="btn" onclick="showFinalStation()">查看童年穿越档案 📂</button>
+            </div>
+        </div>
+
+        <div id="finalStation" class="page">
+            <div class="emoji-large">🎉</div>
+            <div class="system-text" style="text-align: center;">
+                <p>📟 叮——所有坐标已校准完毕！</p>
+                <p class="loading-dots" style="margin-top: 10px;">正在生成你的童年穿越档案</p>
+            </div>
+
+            <div class="final档案" id="档案内容">
+            </div>
+
+            <div class="ending-text" id="endingText">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="restartGame()">再玩一次 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameData = {
+            playerName: '宇钧小朋友',
+            birthYear: 1986,
+            targetAge: '',
+            yearRange: '',
+            route: '',
+            snack: '',
+            game: '',
+            cartoon: '',
+            quote: '',
+            outdoor: '',
+            soundScore: 0,
+            currentSound: 0,
+            place: '',
+            summer: '',
+            hero: ''
+        };
+
+        let isMusicPlaying = false;
+        let currentAudio = null;
+
+        const sounds = [
+            { emoji: '🎵', text: '"大风车吱呀吱悠悠地转~"', answer: '大风车', correct: '✅ 正确！下一个——' },
+            { emoji: '🎮', text: '"登登登登~登登~" （8-bit电子音）', answer: '小霸王', correct: '✅ 小霸王游戏机开机声！当年听到这个声音就知道——好日子来了！下一个——' },
+            { emoji: '📺', text: '"下面播送一条深圳新闻……"', answer: '深圳电视台', correct: '✅ 深圳电视台！每天晚饭的BGM！下一个——' },
+            { emoji: '🚌', text: '"前方到站——世界之窗"', answer: '公交车', correct: '✅ 深圳公交车/小巴报站！当年满大街都是招手停的小巴！最后一个——' },
+            { emoji: '🌧️', text: '窗外狂风呼呼+一声大喊"收衫啊！"', answer: '台风天', correct: '📟 台风天！🌀 窗户上贴的米字胶布、阳台上的花盆全搬进来、妈妈疯狂收衣服——深圳人的台风天DNA动了！' }
+        ];
+
+        const ageResponses = {
+            '6-7': {
+                text: '📟 时光机锁定1992-1993年！那年的深圳，世界之窗刚开园，地王大厦还在打地基。街边还有大片工地，空气中全是水泥和新生事物的味道……',
+                image: '🧒'
+            },
+            '8-9': {
+                text: '📟 时光机锁定1994-1995年！那年深圳满城都在聊\'97回归，华强北的电子市场已经人山人海，你肯定跟着爸妈逛过……',
+                image: '🚗'
+            },
+            '10-11': {
+                text: '📟 时光机锁定1996-1997年！那年香港回归，全深圳都在倒计时。你的书包里是不是也塞满了小浣熊水浒卡？',
+                image: '💪'
+            },
+            '12-13': {
+                text: '📟 时光机锁定1998-1999年！那年世界杯罗纳尔多留着光头，欢乐谷刚刚开园。你大概已经开始偷偷攒零花钱去游戏厅了……',
+                image: '⚽'
+            }
+        };
+
+        const snackResponses = {
+            1: '大白兔奶糖！5毛3颗，能吃一下午，奶香奶香的！🐰',
+            2: '麦丽素！巧克力味的"仙丹"，假装中毒必备！🍫',
+            3: '小浣熊干脆面！其实是为了里面的水浒卡！抽到豹子头林冲了吗？🔥',
+            4: '辣条/牛板筋！五毛钱的快乐，至今难忘！🌶️',
+            5: '娃哈哈AD钙奶！小时候的"营养快线"！🥛'
+        };
+
+        const snackImages = { 1: '🐰', 2: '🍫', 3: '🔥', 4: '🌶️', 5: '🥛' };
+
+        const gameResponses = {
+            1: '拳皇97！八神庵的葵花三连！⬇️↘️⬇️↘️+拳！当年你搓对了吗？😂 一个币最长撑过几关？',
+            2: '合金弹头！一条命能撑到第几关？🦖',
+            3: '恐龙快打！黄帽子的旋转拳！💪',
+            4: '三国战纪！选赵云还是关羽？⚔️'
+        };
+
+        const gameImages = { 1: '👊', 2: '🎖️', 3: '🦖', 4: '⚔️' };
+
+        const cartoonResponses = {
+            1: '大风车！红果果绿泡泡！中央一台的经典记忆！🎠',
+            2: '变形金刚！"汽车人，变形出发！" 🚗',
+            3: '七龙珠！龟派气功——！🐉',
+            4: '灌篮高手！流川枫好帅！🏀',
+            5: '葫芦兄弟！"妖精，放了我爷爷！"葫芦娃！👶'
+        };
+
+        const cartoonImages = { 1: '🎠', 2: '🚗', 3: '🐉', 4: '🏀', 5: '👶' };
+
+        const quoteResponses = {
+            A: '水冰心！"代表月亮消灭你！"当年对着镜子比划过吧？别装！🌙',
+            B: '柯南！"真相只有一个！"名侦探柯南！🔍',
+            C: '皮卡丘！"既然你诚心诚意地发问了！"宠物小精灵！⚡',
+            D: '路飞！"我是要成为海贼王的男人！"海贼王！🏴‍☠️'
+        };
+
+        const quoteImages = { A: '🌙', B: '🔍', C: '⚡', D: '🏴‍☠️' };
+
+        const outdoorResponses = {
+            1: '弹珠！地上挖三个洞，玻璃珠对决！你那颗最厉害的玻璃珠是什么花纹的？还在吗？🔮',
+            2: '陀螺！看谁转到最后！战斗陀螺！💫',
+            3: '拍画片/烟纸！赢到手肿也不停！那些花花绿绿的纸片你攒了多少？📚',
+            4: '悠悠球！"睡眠""遛狗""环游世界"！你学会了几招？🎯',
+            5: '四驱车！迷你四驱，冲冲冲！你的战车叫什么？是不是也幻想过装上"龙头"和"凤尾"？🏎️'
+        };
+
+        const outdoorImages = { 1: '🔮', 2: '💫', 3: '📚', 4: '🎯', 5: '🏎️' };
+
+        const placeResponses = {
+            A: '世界之窗！埃菲尔铁塔虽然是缩小的，但站在下面还是觉得好高！🗼',
+            B: '锦绣中华！一天"游遍"全中国！🏯',
+            C: '荔枝公园！摘荔枝、划小船！🌳',
+            D: '华强北！跟着爸妈逛电子市场，眼花缭乱！📱',
+            E: '大梅沙！夏天必去，人山人海也要下海！🏖️'
+        };
+
+        const placeImages = { A: '🗼', B: '🏯', C: '🌳', D: '📱', E: '🏖️' };
+
+        const summerResponses = {
+            A: '荔枝的甜！南山桂味和糯米糍，是不是至今每年夏天还要吃？🍈',
+            B: '冰镇维他奶！玻璃瓶装的，吸管一插，完美！🥛',
+            C: '凉茶！被妈拽去过黄振龙？那个苦味，二十年忘不了😂 🍵',
+            D: '绿豆沙/老火汤！阿妈煲的汤，最温馨的味道！🫘'
+        };
+
+        const summerImages = { A: '🍈', B: '🥛', C: '🍵', D: '🫘' };
+
+        const heroResponses = {
+            1: { text: '爸爸！比如你遇到问题总想自己动手搞定的那股劲儿。你爸给了你最深的底气。', image: '👨' },
+            2: { text: '孙悟空！比如你骨子里那股不服输、敢硬刚的脾气。你到现在还是那个不服就干的少年。', image: '🐵' },
+            3: { text: '流川枫/樱木花道！比如你认真起来眼里只有目标的那一面。球场上也好，生活里也好，你一直是个狠人。', image: '🏀' },
+            4: { text: '擎天柱！比如你保护身边人的责任感。你表面硬核，心里一直装着要守护的人。', image: '🤖' },
+            5: { text: '那个人一定在你心里留下了很深的印记，到现在还在影响你做事的方式。', image: '⭐' }
+        };
+
+        function toggleMusic() {
+            const musicIcon = document.getElementById('musicIcon');
+            const musicText = document.getElementById('musicText');
+            
+            if (isMusicPlaying) {
+                musicIcon.textContent = '🎵';
+                musicText.textContent = '音乐关';
+                stopBackgroundMusic();
+                isMusicPlaying = false;
+            } else {
+                musicIcon.textContent = '🔊';
+                musicText.textContent = '音乐开';
+                playBackgroundMusic();
+                isMusicPlaying = true;
+            }
+        }
+
+        function playBackgroundMusic() {
+            const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88];
+            let noteIndex = 0;
+            
+            if (currentAudio) clearInterval(currentAudio);
+            
+            currentAudio = setInterval(() => {
+                if (isMusicPlaying) {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = notes[noteIndex % notes.length];
+                    oscillator.type = 'triangle';
+                    gainNode.gain.value = 0.03;
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                    
+                    noteIndex++;
+                }
+            }, 600);
+        }
+
+        function stopBackgroundMusic() {
+            if (currentAudio) {
+                clearInterval(currentAudio);
+                currentAudio = null;
+            }
+        }
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            switch(type) {
+                case 'correct':
+                    oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.08);
+                    oscillator.frequency.setValueAtTime(1320, audioContext.currentTime + 0.16);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.type = 'sine';
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    audioContext.close();
+                    return;
+                case 'success':
+                    const notes = [523, 659, 784, 1047];
+                    notes.forEach((freq, i) => {
+                        setTimeout(() => {
+                            const osc = audioContext.createOscillator();
+                            const gain = audioContext.createGain();
+                            osc.connect(gain);
+                            gain.connect(audioContext.destination);
+                            osc.frequency.value = freq;
+                            gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+                            osc.type = 'sine';
+                            osc.start();
+                            osc.stop(audioContext.currentTime + 0.25);
+                        }, i * 100);
+                    });
+                    audioContext.close();
+                    return;
+                case 'windmill':
+                    playWindmillSound();
+                    return;
+                case 'gameboy':
+                    playGameboySound();
+                    return;
+                case 'news':
+                    playNewsSound();
+                    return;
+                case 'bus':
+                    playBusSound();
+                    return;
+                case 'typhoon':
+                    playTyphoonSound();
+                    return;
+            }
+
+            oscillator.start();
+            setTimeout(() => {
+                oscillator.stop();
+                audioContext.close();
+            }, 200);
+        }
+
+        function playWindmillSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [523, 587, 659, 659, 659, 587, 523, 440];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.type = 'triangle';
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                }, i * 250);
+            });
+        }
+
+        function playGameboySound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [440, 440, 440, 349, 440, 523];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+                    osc.type = 'square';
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.15);
+                }, i * 100);
+            });
+        }
+
+        function playNewsSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1);
+            osc.type = 'sine';
+            osc.start();
+            osc.stop(ctx.currentTime + 1);
+        }
+
+        function playBusSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            osc.frequency.setValueAtTime(550, ctx.currentTime + 0.2);
+            osc.frequency.setValueAtTime(500, ctx.currentTime + 0.4);
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+            osc.type = 'sawtooth';
+            osc.start();
+            osc.stop(ctx.currentTime + 0.5);
+        }
+
+        function playTyphoonSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const noise = ctx.createBufferSource();
+            const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 1, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseBuffer.length; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            noise.buffer = noiseBuffer;
+            
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 400;
+            
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start();
+        }
+
+        let pageHistory = [];
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            updateProgressBar(pageId);
+            pageHistory.push(pageId);
+        }
+
+        function goBack() {
+            if (pageHistory.length > 1) {
+                pageHistory.pop();
+                const prevPage = pageHistory[pageHistory.length - 1];
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(prevPage).classList.add('active');
+            }
+        }
+
+        function updateProgressBar(pageId) {
+            const progressBar = document.getElementById('progressBar');
+            const pages = ['startPage', 'station1', 'station1Response', 'station2', 'station2A', 'station2AResponse', 'station2B', 'station2BResponse', 'station2C', 'station2CQuiz', 'station2CResponse', 'station2D', 'station2DResponse', 'station3', 'station4', 'station4Q2', 'station4Response', 'station5', 'station5Response', 'finalStation'];
+            const currentIndex = pages.indexOf(pageId);
+            const progress = (currentIndex / (pages.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function startGame() {
+            showPage('station1');
+        }
+
+        function goHome(pageId) {
+            showPage(pageId);
+        }
+
+        function selectAge(age) {
+            gameData.targetAge = age;
+            gameData.yearRange = ageResponses[age];
+            
+            document.getElementById('station1ResponseText').innerHTML = `
+                <p>${ageResponses[age].text}</p>
+                <p style="margin-top: 15px;">✅ 时光机降落成功！欢迎回到199X年的深圳——</p>
+            `;
+            document.getElementById('station1Image').innerHTML = `
+                <div class="emoji">${ageResponses[age].image}</div>
+                <div class="desc">回到${age}岁</div>
+            `;
+            
+            showPage('station1Response');
+            playSound('correct');
+        }
+
+        function selectRoute(route) {
+            gameData.route = route;
+            
+            switch(route) {
+                case 'A':
+                    showPage('station2A');
+                    break;
+                case 'B':
+                    showPage('station2B');
+                    break;
+                case 'C':
+                    showPage('station2C');
+                    break;
+                case 'D':
+                    showPage('station2D');
+                    break;
+            }
+        }
+
+        function selectSnack(num) {
+            gameData.snack = num;
+            document.getElementById('snackResponseText').innerHTML = `
+                <p>📟 零食坐标锁定！</p>
+                <p style="margin-top: 15px;">${snackResponses[num]}</p>
+            `;
+            document.getElementById('snackImage').innerHTML = `
+                <div class="emoji">${snackImages[num]}</div>
+                <div class="desc">童年零食</div>
+            `;
+            showPage('station2AResponse');
+            playSound('correct');
+        }
+
+        function selectGame(num) {
+            gameData.game = num;
+            document.getElementById('gameResponseText').innerHTML = `
+                <p>📟 街机坐标锁定！</p>
+                <p style="margin-top: 15px;">${gameResponses[num]}</p>
+            `;
+            document.getElementById('gameImage').innerHTML = `
+                <div class="emoji">${gameImages[num]}</div>
+                <div class="desc">街机游戏</div>
+            `;
+            showPage('station2BResponse');
+            playSound('correct');
+        }
+
+        function selectCartoon(num) {
+            gameData.cartoon = num;
+            showPage('station2CQuiz');
+        }
+
+        function selectQuote(quote) {
+            gameData.quote = quote;
+            document.getElementById('cartoonResponseText').innerHTML = `
+                <p>📟 ${cartoonResponses[gameData.cartoon]}</p>
+                <p style="margin-top: 15px;">📟 ${quoteResponses[quote]}</p>
+            `;
+            document.getElementById('cartoonImage').innerHTML = `
+                <div class="emoji">${cartoonImages[gameData.cartoon]}</div>
+                <div class="desc">童年回忆</div>
+            `;
+            showPage('station2CResponse');
+            playSound('correct');
+        }
+
+        function selectOutdoor(num) {
+            gameData.outdoor = num;
+            document.getElementById('outdoorResponseText').innerHTML = `
+                <p>📟 游戏坐标锁定！</p>
+                <p style="margin-top: 15px;">${outdoorResponses[num]}</p>
+            `;
+            document.getElementById('outdoorImage').innerHTML = `
+                <div class="emoji">${outdoorImages[num]}</div>
+                <div class="desc">户外游戏</div>
+            `;
+            showPage('station2DResponse');
+            playSound('correct');
+        }
+
+        function goToStation(station) {
+            switch(station) {
+                case 2:
+                    showPage('station2');
+                    break;
+                case 3:
+                    startSoundGame();
+                    break;
+                case 4:
+                    showPage('station4');
+                    break;
+                case 5:
+                    showPage('station5');
+                    break;
+            }
+        }
+
+        function startSoundGame() {
+            gameData.currentSound = 0;
+            gameData.soundScore = 0;
+            showSoundQuestion();
+        }
+
+        function showSoundQuestion() {
+            const container = document.getElementById('soundQuestion');
+            
+            if (gameData.currentSound >= sounds.length) {
+                showSoundResult();
+                return;
+            }
+            
+            const sound = sounds[gameData.currentSound];
+            const soundTypes = ['windmill', 'gameboy', 'news', 'bus', 'typhoon'];
+            
+            if (gameData.currentSound === 0) {
+                container.innerHTML = `
+                    <div class="system-text">
+                        <p>🔊 第1声：${sound.emoji} ${sound.text}</p>
+                        <p style="margin-top: 15px; font-size: 18px;">这是什么？</p>
+                    </div>
+                    <div class="btn-group" style="margin-bottom: 20px;">
+                        <button class="btn btn-secondary" onclick="playSound('${soundTypes[gameData.currentSound]}')">🔊 播放声音</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">大风车</button>
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">小霸王</button>
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">深圳电视台</button>
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">公交车</button>
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">台风天</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="response-box" style="margin-bottom: 20px;">
+                        <p>${sounds[gameData.currentSound - 1].correct}</p>
+                    </div>
+                    <div class="system-text">
+                        <p>🔊 第${gameData.currentSound + 1}声：${sound.emoji} ${sound.text}</p>
+                        <p style="margin-top: 15px; font-size: 18px;">听出来了吗？</p>
+                    </div>
+                    <div class="sound-wave">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="btn-group" style="margin-bottom: 20px;">
+                        <button class="btn btn-secondary" onclick="playSound('${soundTypes[gameData.currentSound]}')">🔊 播放声音</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">${getSoundOptions(gameData.currentSound)[0]}</button>
+                        <button class="btn" onclick="answerSound('${sound.answer}', ${gameData.currentSound})">${getSoundOptions(gameData.currentSound)[1]}</button>
+                    </div>
+                `;
+            }
+            
+            showPage('station3');
+        }
+
+        function getSoundOptions(index) {
+            const options = [
+                ['大风车', '七巧板'],
+                ['小霸王', '超级玛丽'],
+                ['深圳电视台', '香港电视台'],
+                ['公交车', '地铁'],
+                ['台风天', '暴雨天']
+            ];
+            return options[index] || ['正确答案', '错误答案'];
+        }
+
+        function answerSound(correctAnswer, soundIndex) {
+            gameData.soundScore++;
+            gameData.currentSound++;
+            playSound('correct');
+            
+            setTimeout(() => {
+                showSoundQuestion();
+            }, 1000);
+        }
+
+        function showSoundResult() {
+            document.getElementById('soundQuestion').innerHTML = `
+                <div class="system-text">
+                    <p>📟 声音密码验证完毕！答对 ${gameData.soundScore}/5 ✅</p>
+                    <p style="margin-top: 15px;">${gameData.soundScore >= 3 ? '猜对3个以上，你绝对是原装90年代深圳小朋友！🎉' : '继续加油！你还有提升空间！'}</p>
+                </div>
+                <div class="image-placeholder">
+                    <div class="emoji">🔊</div>
+                    <div class="desc">声音密码</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="goBack()">⬅️ 返回上一页</button>
+                    <button class="btn" onclick="showPage('station4')">进入下一站 ➡️</button>
+                </div>
+            `;
+            showPage('station3');
+            playSound('success');
+        }
+
+        function selectPlace(place) {
+            gameData.place = place;
+            document.getElementById('station4ResponseText').innerHTML = `
+                <p>✅ 地标已锁定！${placeResponses[place]}</p>
+                <p style="margin-top: 15px;font-size: 18px;">深圳的夏天，你记忆最深的味道是？</p>
+            `;
+            document.getElementById('station4Image').innerHTML = `
+                <div class="emoji">${placeImages[place]}</div>
+                <div class="desc">深圳地标</div>
+            `;
+            showPage('station4Q2');
+        }
+
+        function selectSummer(summer) {
+            gameData.summer = summer;
+            
+            let responseText = `<p>📟 深圳味觉坐标校准完毕！</p>`;
+            
+            if (summer === 'C') {
+                responseText += `<p style="margin-top: 15px;">${summerResponses[summer]}</p>`;
+            } else if (summer === 'A') {
+                responseText += `<p style="margin-top: 15px;">${summerResponses[summer]}</p>`;
+            } else {
+                responseText += `<p style="margin-top: 15px;">${summerResponses[summer]}</p>`;
+            }
+            
+            document.getElementById('station4ResponseText').innerHTML = responseText;
+            document.getElementById('station4Image').innerHTML = `
+                <div class="emoji">${summerImages[summer]}</div>
+                <div class="desc">夏天的味道</div>
+            `;
+            showPage('station4Response');
+            playSound('correct');
+        }
+
+        function selectHero(hero) {
+            gameData.hero = hero;
+            const heroData = heroResponses[hero];
+            
+            document.getElementById('heroResponseText').innerHTML = `
+                <p>📟 英雄已确认！你身上至今还藏着TA的影子——</p>
+                <p style="margin-top: 15px;">${heroData.text}</p>
+            `;
+            document.getElementById('heroImage').innerHTML = `
+                <div class="emoji">${heroData.image}</div>
+                <div class="desc">童年英雄</div>
+            `;
+            showPage('station5Response');
+            playSound('correct');
+        }
+
+        function showFinalStation() {
+            const snackName = ['', '大白兔奶糖', '麦丽素', '小浣熊干脆面', '辣条', 'AD钙奶'];
+            const gameName = ['', '拳皇97', '合金弹头', '恐龙快打', '三国战纪'];
+            const cartoonName = ['', '大风车', '变形金刚', '七龙珠', '灌篮高手', '葫芦兄弟'];
+            const outdoorName = ['', '弹珠', '陀螺', '拍画片', '悠悠球', '四驱车'];
+            const placeName = { A: '世界之窗', B: '锦绣中华', C: '荔枝公园', D: '华强北', E: '大梅沙' };
+            const summerName = { A: '荔枝', B: '维他奶', C: '凉茶', D: '绿豆沙' };
+            const heroName = ['', '爸爸', '孙悟空', '流川枫/樱木花道', '擎天柱', '其他'];
+
+            let routeDetail = '';
+            if (gameData.route === 'A') routeDetail = `小卖部 → ${snackName[gameData.snack]}`;
+            else if (gameData.route === 'B') routeDetail = `游戏厅 → ${gameName[gameData.game]}`;
+            else if (gameData.route === 'C') routeDetail = `守电视 → ${cartoonName[gameData.cartoon]}`;
+            else if (gameData.route === 'D') routeDetail = `巷子疯跑 → ${outdoorName[gameData.outdoor]}`;
+
+            document.getElementById('档案内容').innerHTML = `
+                <div class="档案项">
+                    <span class="档案标签">姓名</span>
+                    <span class="档案值">${gameData.playerName}</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">穿越目标</span>
+                    <span class="档案值">${gameData.targetAge}岁</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">降落地点</span>
+                    <span class="档案值">199X年 · 深圳</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">放学路线</span>
+                    <span class="档案值">${routeDetail}</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">声音密码</span>
+                    <span class="档案值">答对${gameData.soundScore}/5</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">深圳地标</span>
+                    <span class="档案值">${placeName[gameData.place]}</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">夏天味道</span>
+                    <span class="档案值">${summerName[gameData.summer]}</span>
+                </div>
+                <div class="档案项">
+                    <span class="档案标签">童年英雄</span>
+                    <span class="档案值">${heroName[gameData.hero]}</span>
+                </div>
+                <div class="rating">⭐⭐⭐⭐⭐</div>
+                <p style="text-align: center; color: var(--accent); font-size: 14px;">纯正深圳90年代原住民</p>
+            `;
+
+            document.getElementById('endingText').innerHTML = `
+                <p>时光机只能回到记忆里。</p>
+                <p style="margin-top: 15px;">那些年追过的动画片、攒过的干脆面卡、在华强北迷过的路、台风天窗户上贴的米字胶布……</p>
+                <p style="margin-top: 15px;">它们没有消失，它们变成了你现在的样子。</p>
+                <p style="margin-top: 15px;">深圳的楼越盖越高，地铁线路越来越多，但那个在世界之窗仰望缩小版埃菲尔铁塔、攥着五毛钱冲向小卖部、听到台风预警就兴奋地贴胶布的少年，一直住在你心里。</p>
+                <p style="margin-top: 20px; font-size: 24px; color: var(--primary);">六一快乐，${gameData.playerName}。</p>
+                <p style="margin-top: 10px; font-size: 22px; color: var(--accent);">你永远有资格过儿童节。🎈</p>
+            `;
+
+            showPage('finalStation');
+            playSound('success');
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b9d', '#00d4ff', '#ffd93d', '#ff9f43', '#a55eea'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        function restartGame() {
+            gameData = {
+                playerName: '宇钧小朋友',
+                birthYear: 1986,
+                targetAge: '',
+                yearRange: '',
+                route: '',
+                snack: '',
+                game: '',
+                cartoon: '',
+                quote: '',
+                outdoor: '',
+                soundScore: 0,
+                currentSound: 0,
+                place: '',
+                summer: '',
+                hero: ''
+            };
+            document.getElementById('progressBar').style.width = '0%';
+            showPage('startPage');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('startPage');
+        });
+    </script>
+</body>
+</html>
